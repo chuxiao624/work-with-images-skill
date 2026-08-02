@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image Generation and Vision"
+  short_description: "Generate, edit, and understand images"
+  default_prompt: "Use $work-with-images to generate, edit, or understand images for this task."
