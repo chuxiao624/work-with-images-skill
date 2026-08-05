@@ -5,20 +5,22 @@
 ## 能力
 
 - 文生图，默认将结果下载到本地 `outputs/images/`
-- 单图编辑与最多 16 张图片的多图合成
+- 单图编辑与最多 16 张图片的多图合成，支持基于上一次输出的连续修改
 - 图片来源支持本地路径、URL、Data URI 与 Base64
-- 使用 OpenAI 或 Qwen 视觉模型进行图片理解
+- 使用任意 OpenAI-compatible 视觉模型进行图片理解（内置 OpenAI / Qwen / 复用生图网关三种预设）
 - 提供电商设计、网站设计、反推提示词和通用视觉分析任务模板
+- `doctor` 自检命令，`--extra` 透传网关私有参数，本地体积上限拦截超大图片
 
 ## 安装
 
-将 [`skills/work-with-images`](skills/work-with-images) 复制到目标项目：
+将 [`skills/work-with-images`](skills/work-with-images) 复制到目标项目的 Skill 目录：
 
 ```text
-你的项目/.agents/skills/work-with-images/
+你的项目/.claude/skills/work-with-images/     # Claude Code
+你的项目/.agents/skills/work-with-images/     # Codex
 ```
 
-Codex 会自动发现该目录中的 Skill；其他支持 Agent Skills 的工具请放到各自的项目级 Skill 目录。
+Skill 内的命令使用 `SKILL_DIR` 表示安装位置，不绑定任何固定目录，放在上述任一路径都能正常工作。
 
 ## 配置
 
@@ -28,7 +30,20 @@ Codex 会自动发现该目录中的 Skill；其他支持 Agent Skills 的工具
 $env:IMAGE_GEN_API_KEY = "your-api-key"
 ```
 
-图片理解需另外配置 OpenAI 或 Qwen 的视觉模型密钥和模型名。完整变量说明见 [`providers.md`](skills/work-with-images/references/providers.md)。不要将任何真实密钥写入仓库。
+图片理解需要一个视觉模型。如果生图网关本身提供视觉模型，直接复用同一把密钥：
+
+```powershell
+$env:IMAGE_VISION_PROVIDER = "gateway"
+$env:IMAGE_VISION_MODEL = "your-vision-model"
+```
+
+也可以指向独立的 OpenAI / Qwen / 自建端点，完整变量说明见 [`providers.md`](skills/work-with-images/references/providers.md)。配置是否生效可以随时自检：
+
+```powershell
+python skills/work-with-images/scripts/image_tool.py doctor
+```
+
+该命令只输出变量是否已设置，不会打印任何密钥值。不要将真实密钥写入仓库。
 
 ## 使用
 
@@ -36,7 +51,8 @@ $env:IMAGE_GEN_API_KEY = "your-api-key"
 
 - “生成一张卡通风格的割草游戏背景图”
 - “参考图片 1 的人物和图片 2 的场景合成一张图”
+- “刚才那张再把光线调暖一点”
 - “分析这张电商主图的视觉层级，并给出优化建议”
 - “反推这张图片的生图提示词”
 
-首次生图时，Skill 会读取实时模型列表并让用户选择模型；同一对话会沿用该选择，直到用户要求更换。
+首次生图时，Skill 会读取实时模型列表并让用户选择模型；同一对话会沿用该选择，直到用户要求更换。图片理解默认以纯文本返回分析结果，并跟随请求语言作答。
